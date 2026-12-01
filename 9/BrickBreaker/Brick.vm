@@ -1,0 +1,193 @@
+function Brick.new 1
+push constant 4
+call Memory.alloc 1
+pop pointer 0
+push constant 5
+pop this 1
+push constant 8
+pop this 2
+push this 1
+push this 2
+call Math.multiply 2
+pop this 3
+push this 3
+call Array.new 1
+pop this 0
+push constant 0
+pop local 0
+label WHILE_EXP0
+push local 0
+push this 3
+lt
+not
+if-goto WHILE_END0
+push local 0
+push this 0
+add
+push constant 1
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP0
+label WHILE_END0
+push pointer 0
+return
+function Brick.draw 1
+push argument 0
+pop pointer 0
+push constant 0
+pop local 0
+label WHILE_EXP0
+push local 0
+push this 1
+push this 2
+call Math.multiply 2
+lt
+not
+if-goto WHILE_END0
+push local 0
+push this 0
+add
+pop pointer 1
+push that 0
+push constant 1
+eq
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push pointer 0
+push local 0
+push constant 0
+not
+call Brick.drawBrick 3
+pop temp 0
+label IF_FALSE0
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP0
+label WHILE_END0
+push constant 0
+return
+function Brick.drawBrick 4
+push argument 0
+pop pointer 0
+push argument 1
+push this 2
+call Math.divide 2
+pop local 0
+push argument 1
+push local 0
+push this 2
+call Math.multiply 2
+sub
+pop local 1
+push local 1
+push constant 64
+call Math.multiply 2
+push constant 2
+add
+pop local 2
+push local 0
+push constant 14
+call Math.multiply 2
+push constant 20
+add
+pop local 3
+push argument 2
+call Screen.setColor 1
+pop temp 0
+push local 2
+push local 3
+push local 2
+push constant 59
+add
+push local 3
+push constant 9
+add
+call Screen.drawRectangle 4
+pop temp 0
+push constant 0
+return
+function Brick.dispose 0
+push argument 0
+pop pointer 0
+push this 0
+call Array.dispose 1
+pop temp 0
+push pointer 0
+call Memory.deAlloc 1
+pop temp 0
+push constant 0
+return
+function Brick.hit 3
+push argument 0
+pop pointer 0
+push argument 2
+push constant 20
+lt
+push argument 2
+push constant 89
+gt
+or
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+return
+label IF_FALSE0
+push argument 2
+push constant 20
+sub
+push constant 14
+call Math.divide 2
+pop local 0
+push argument 1
+push constant 64
+call Math.divide 2
+pop local 1
+push local 0
+push this 2
+call Math.multiply 2
+push local 1
+add
+pop local 2
+push local 2
+push this 0
+add
+pop pointer 1
+push that 0
+push constant 0
+eq
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 0
+return
+label IF_FALSE1
+push local 2
+push this 0
+add
+push constant 0
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push this 3
+push constant 1
+sub
+pop this 3
+push pointer 0
+push local 2
+push constant 0
+call Brick.drawBrick 3
+pop temp 0
+push constant 0
+not
+return

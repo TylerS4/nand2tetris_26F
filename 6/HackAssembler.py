@@ -151,7 +151,7 @@ class SymbolTable:
         # Predefined symbols: VM pointers and memory-mapped I/O
         self.table = {"SP": 0, "LCL": 1, "ARG": 2, "THIS": 3, "THAT": 4,
                       "SCREEN": 16384, "KBD": 24576}
-        # R0..R15 are just names for RAM[0]..RAM[15]
+        # R0..R15 
         for i in range(16):
             self.table["R" + str(i)] = i
 

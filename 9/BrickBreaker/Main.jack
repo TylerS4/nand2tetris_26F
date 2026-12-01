@@ -1,0 +1,14 @@
+/**
+ * Main class of the BrickBreaker game.
+ */
+class Main {
+    /** Initializes a BrickBreaker game and starts running it. */
+    function void main() {
+        var BrickBreakerGame game;
+        do BrickBreakerGame.newInstance();
+        let game = BrickBreakerGame.getInstance();
+        do game.run();
+        do game.dispose();
+        return;
+    }
+}

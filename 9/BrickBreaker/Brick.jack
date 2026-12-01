@@ -1,0 +1,102 @@
+// Grid of bricks stored as one flat array in row-major order:
+// index i <-> (row, col) where i = row * cols + col.
+// Screen is 512 x 256; each cell is 64 x 14 px, grid starts at y = 20.
+// One object owns the whole grid, so state lives in a single array
+// rather than 40 separate objects.
+
+class Brick {
+    field Array alive; // 1 = present, 0 = broken
+    field int rows, cols; // grid dimensions
+    field int count; // bricks remaining; 0 means the grid is cleared
+
+    // All bricks start alive; nothing is drawn until draw().
+    constructor Brick new() {
+        var int i;
+        let rows = 5;
+        let cols = 8; // 8 * 64 = 512, so columns span the full width
+
+        // array size = number of cells
+        let count = rows * cols;
+        let alive = Array.new(count);
+        let i = 0;
+
+        // initialize every cell to alive
+        while (i < count) {
+            let alive[i] = 1;
+            let i = i + 1;
+        }
+        return this;
+    }
+
+    // Draws every live brick.
+    method void draw() {
+        var int i;
+        let i = 0;
+
+        // linear pass over the array; dead cells are skipped
+        while (i < (rows * cols)) {
+            if (alive[i] = 1) {
+                do drawBrick(i, true);
+            }
+            let i = i + 1;
+        }
+        return;
+    }
+
+    // Index to pixels. color: true = draw, false = erase.
+    method void drawBrick(int i, boolean color) {
+        var int row, col, x, y;
+        // inverse of row-major indexing (i - row * cols = i mod cols)
+        let row = i / cols;
+        let col = i - (row * cols);
+
+        // cell origin = grid coordinate scaled by cell size, plus offset
+        // +2 centers the 60 px brick in its 64 px cell
+        // +20 is the top margin
+        let x = (col * 64) + 2;
+        let y = (row * 14) + 20;
+
+        // erasing = drawing in the background color
+        do Screen.setColor(color);
+        // inclusive corners, so +59 / +9 gives 60 x 10 px
+        do Screen.drawRectangle(x, y, x + 59, y + 9);
+        return;
+    }
+
+    // Frees the heap array, then the object itself.
+    method void dispose() {
+        do alive.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    // Pixels to index, the inverse of drawBrick: O(1) lookup instead of
+    // scanning all bricks. Breaks and returns true if the cell is live.
+    // Gaps between bricks belong to the adjacent cell.
+    method boolean hit(int x, int y) {
+        var int row, col, i;
+        // outside the grid's vertical span (20 + 5 * 14 - 1 = 89)
+        if ((y < 20) | (y > 89)) {
+            return false;
+        }
+
+        // integer division maps a pixel to its cell (floor)
+        // remove the margin first so row 0 starts at 0
+        let row = (y - 20) / 14;
+        let col = x / 64;
+        // 2D cell to 1D index
+        let i = (row * cols) + col;
+
+        // dead cells are empty space
+        if (alive[i] = 0) {
+            return false;
+        }
+
+        // update state, then the screen
+        let alive[i] = 0;
+        let count = count - 1;
+        do drawBrick(i, false);
+        return true;
+    }
+
+}
